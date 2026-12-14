@@ -57,7 +57,17 @@ class HomeScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 18),
                   ),
                 ),
-              ],
+              const SizedBox(height: 30),
+ElevatedButton(
+  style: ElevatedButton.styleFrom(
+    backgroundColor: const Color(0xFFE3EBF4),
+    foregroundColor: Colors.blueGrey,
+    padding: const EdgeInsets.all(18),
+    shape: const RoundedRectangleBorder(),
+  ),
+  onPressed: () {},
+  child: const Text('+ Ajouter une tâche'),
+),],
             ),
           ),
         ),
