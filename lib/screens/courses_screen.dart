@@ -24,9 +24,55 @@ class CoursesScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(
-        child: Text('Mes cours'),
-      ),
+    body: Center(
+  child: ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 450),
+    child: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Card(
+          color: const Color(0xFFE2F3F5),
+          child: const ListTile(
+            leading: Icon(Icons.laptop),
+            title: Text('Réseautique'),
+            subtitle: Text('INFxxxx'),
+            trailing: Icon(Icons.chevron_right),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Card(
+          color: const Color(0xFFFAEDF0),
+          child: const ListTile(
+            leading: Icon(Icons.storage),
+            title: Text('Base de données'),
+            subtitle: Text('INFxxxx'),
+            trailing: Icon(Icons.chevron_right),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Card(
+          color: const Color(0xFFE4E7F5),
+          child: const ListTile(
+            leading: Icon(Icons.code),
+            title: Text("Développement d'applications"),
+            subtitle: Text('INFxxxx'),
+            trailing: Icon(Icons.chevron_right),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Card(
+          color: const Color(0xFFE3EBF4),
+          child: const ListTile(
+            leading: Icon(Icons.description),
+            title: Text('Communication professionnelle'),
+            subtitle: Text('ENG1011'),
+            trailing: Icon(Icons.chevron_right),
+          ),
+        ),
+      ],
+    ),
+  ),
+),
     );
   }
 }
