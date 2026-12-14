@@ -3,6 +3,7 @@ import 'tasks_screen.dart';
 import 'add_task_screen.dart';
 import 'courses_screen.dart';
 import 'calendar_screen.dart';
+import 'progress_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -133,6 +134,14 @@ class HomeScreen extends StatelessWidget {
               MaterialPageRoute(
                 builder: (context) =>
                     const TasksScreen(),
+              ),
+            );
+          } else if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    const ProgressScreen(),
               ),
             );
           }
