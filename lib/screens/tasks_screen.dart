@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/task_service.dart';
 import 'add_task_screen.dart';
 
@@ -12,12 +13,12 @@ class TasksScreen extends StatefulWidget {
 class _TasksScreenState extends State<TasksScreen> {
   String selectedStatus = 'À faire';
 
-final tasks = TaskService.tasks;
+  final tasks = TaskService.tasks;
   @override
   Widget build(BuildContext context) {
-    final filteredTasks = tasks.where(
-      (task) => task.status == selectedStatus,
-    ).toList();
+    final filteredTasks = tasks
+        .where((task) => task.status == selectedStatus)
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -30,22 +31,20 @@ final tasks = TaskService.tasks;
         ),
         actions: [
           IconButton(
- onPressed: () async {
-  final result = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const AddTaskScreen(),
-    ),
-  );
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AddTaskScreen()),
+              );
 
-  if (result == true && mounted) {
-    setState(() {
-      selectedStatus = 'À faire';
-    });
-  }
-},
-  icon: const Icon(Icons.add),
-),
+              if (result == true && mounted) {
+                setState(() {
+                  selectedStatus = 'À faire';
+                });
+              }
+            },
+            icon: const Icon(Icons.add),
+          ),
         ],
       ),
       body: Center(
@@ -57,18 +56,9 @@ final tasks = TaskService.tasks;
               children: [
                 SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(
-                      value: 'À faire',
-                      label: Text('À faire'),
-                    ),
-                    ButtonSegment(
-                      value: 'En cours',
-                      label: Text('En cours'),
-                    ),
-                    ButtonSegment(
-                      value: 'Terminé',
-                      label: Text('Terminé'),
-                    ),
+                    ButtonSegment(value: 'À faire', label: Text('À faire')),
+                    ButtonSegment(value: 'En cours', label: Text('En cours')),
+                    ButtonSegment(value: 'Terminé', label: Text('Terminé')),
                   ],
                   selected: {selectedStatus},
                   onSelectionChanged: (selection) {
@@ -80,37 +70,80 @@ final tasks = TaskService.tasks;
                 const SizedBox(height: 20),
                 Expanded(
                   child: filteredTasks.isEmpty
-                      ? const Center(
-                          child: Text('Aucune tâche'),
-                        )
+                      ? const Center(child: Text('Aucune tâche'))
                       : ListView.builder(
                           itemCount: filteredTasks.length,
                           itemBuilder: (context, index) {
                             final task = filteredTasks[index];
 
                             return CheckboxListTile(
-                              secondary: IconButton(
-  icon: const Icon(Icons.edit),
-  onPressed: () async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddTaskScreen(task: task),
-      ),
-    );
+                              secondary: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit),
+                                    onPressed: () async {
+                                      final result = await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              AddTaskScreen(task: task),
+                                        ),
+                                      );
 
-    if (result == true && mounted) {
-      setState(() {
-        selectedStatus = task.status;
-      });
-    }
-  },
-),
+                                      if (result == true && mounted) {
+                                        setState(() {
+                                          selectedStatus = task.status;
+                                        });
+                                      }
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    color: Colors.red,
+                                    onPressed: () async {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text(
+                                            'Supprimer la tâche',
+                                          ),
+                                          content: Text(
+                                            'Voulez-vous supprimer ${task.title} ?',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, false),
+                                              child: const Text('Annuler'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context, true),
+                                              child: const Text(
+                                                'Supprimer',
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+
+                                      if (confirm == true && mounted) {
+                                        setState(() {
+                                          TaskService.tasks.remove(task);
+                                        });
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
                               title: Text(
                                 task.title,
                                 style: TextStyle(
-                                  decoration:
-                                      task.status == 'Terminé'
+                                  decoration: task.status == 'Terminé'
                                       ? TextDecoration.lineThrough
                                       : TextDecoration.none,
                                 ),
@@ -126,8 +159,7 @@ final tasks = TaskService.tasks;
                                       : 'À faire';
                                 });
                               },
-                              controlAffinity:
-                                  ListTileControlAffinity.leading,
+                              controlAffinity: ListTileControlAffinity.leading,
                             );
                           },
                         ),
