@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/task_service.dart';
+import 'notes_screen.dart';
 
 class CourseDetailsScreen extends StatelessWidget {
   final String courseName;
@@ -106,9 +107,7 @@ class CourseDetailsScreen extends StatelessWidget {
                     );
                   }).toList(),
                 ),
-                const Center(
-                  child: Text('Aucune note disponible'),
-                ),
+                NotesScreen(courseName: courseName),
               ],
             ),
           ),
