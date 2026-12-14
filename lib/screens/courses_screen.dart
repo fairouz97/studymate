@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'add_course_screen.dart';
+import 'course_details_screen.dart';
 
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
@@ -63,10 +64,12 @@ class _CoursesScreenState extends State<CoursesScreen> {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () async {
-              final result = await Navigator.push<Map<String, String>>(
+              final result =
+                  await Navigator.push<Map<String, String>>(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const AddCourseScreen(),
+                  builder: (context) =>
+                      const AddCourseScreen(),
                 ),
               );
 
@@ -78,6 +81,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     'color': const Color(0xFFE2F3F5),
                     'icon': Icons.book,
                   });
+
                   searchQuery = '';
                 });
               }
@@ -117,6 +121,18 @@ class _CoursesScreenState extends State<CoursesScreen> {
                       title: Text(course['name']),
                       subtitle: Text(course['code']),
                       trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                CourseDetailsScreen(
+                              courseName: course['name'],
+                              courseCode: course['code'],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 );
