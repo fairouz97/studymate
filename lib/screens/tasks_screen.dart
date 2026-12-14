@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/task.dart';
+import '../services/task_service.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -11,29 +11,7 @@ class TasksScreen extends StatefulWidget {
 class _TasksScreenState extends State<TasksScreen> {
   String selectedStatus = 'À faire';
 
-  final List<Task> tasks = [
-    Task(
-      title: 'Terminer atelier Wireframe',
-      date: DateTime(2026, 10, 3),
-    ),
-    Task(
-      title: 'Réviser OSPF',
-      date: DateTime(2026, 10, 5),
-    ),
-    Task(
-      title: 'Exercice SQL',
-      date: DateTime(2026, 10, 10),
-    ),
-    Task(
-      title: 'Lire chapitre 4',
-      date: DateTime(2026, 10, 12),
-    ),
-    Task(
-      title: 'Préparer présentation orale',
-      date: DateTime(2026, 10, 13),
-    ),
-  ];
-
+final tasks = TaskService.tasks;
   @override
   Widget build(BuildContext context) {
     final filteredTasks = tasks.where(
