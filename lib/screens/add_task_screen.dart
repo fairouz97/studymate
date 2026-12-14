@@ -50,7 +50,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       'Base de données',
       "Développement d'applications",
       'Communication professionnelle',
-      if (selectedCourse != null) selectedCourse!,
+      ?selectedCourse,
     };
 
     return Scaffold(
@@ -115,7 +115,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
                 const Text('Date limite *'),
                 const SizedBox(height: 10),
-
                 ElevatedButton(
                   onPressed: () async {
                     final date = await showDatePicker(
@@ -141,7 +140,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
                 const Text('Priorité'),
                 const SizedBox(height: 10),
-
                 Wrap(
                   spacing: 10,
                   children: ['Basse', 'Moyenne', 'Haute']
