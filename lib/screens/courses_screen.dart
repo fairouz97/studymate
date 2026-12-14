@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'add_course_screen.dart';
 import 'course_details_screen.dart';
+import '../services/course_service.dart';
 
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
@@ -12,40 +13,71 @@ class CoursesScreen extends StatefulWidget {
 class _CoursesScreenState extends State<CoursesScreen> {
   String searchQuery = '';
 
-  static final List<Map<String, dynamic>> courses = [
+  List<Map<String, dynamic>> courses = [
     {
       'name': 'Réseautique',
       'code': 'INFxxxx',
-      'color': const Color(0xFFE2F3F5),
-      'icon': Icons.laptop,
     },
     {
       'name': 'Base de données',
       'code': 'INFxxxx',
-      'color': const Color(0xFFFAEDF0),
-      'icon': Icons.storage,
     },
     {
       'name': "Développement d'applications",
       'code': 'INFxxxx',
-      'color': const Color(0xFFE4E7F5),
-      'icon': Icons.code,
     },
     {
       'name': 'Communication professionnelle',
       'code': 'ENG1011',
-      'color': const Color(0xFFE3EBF4),
-      'icon': Icons.description,
     },
   ];
+
+  final List<Color> colors = [
+    const Color(0xFFE2F3F5),
+    const Color(0xFFFAEDF0),
+    const Color(0xFFD9E2F3),
+    const Color(0xFFE2F3F5),
+  ];
+
+  final List<IconData> icons = [
+    Icons.laptop,
+    Icons.storage,
+    Icons.code,
+    Icons.description,
+  ];
+
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadCourses();
+  }
+
+  Future<void> loadCourses() async {
+    final savedCourses = await CourseService.loadCourses();
+
+    if (!mounted) return;
+
+    setState(() {
+      if (savedCourses != null) {
+        courses = savedCourses;
+      }
+      isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final filteredCourses = courses.where((course) {
       return course['name']
-          .toString()
-          .toLowerCase()
-          .contains(searchQuery.toLowerCase());
+              .toString()
+              .toLowerCase()
+              .contains(searchQuery.toLowerCase()) ||
+          course['code']
+              .toString()
+              .toLowerCase()
+              .contains(searchQuery.toLowerCase());
     }).toList();
 
     return Scaffold(
@@ -63,84 +95,101 @@ class _CoursesScreenState extends State<CoursesScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () async {
-              final result =
-                  await Navigator.push<Map<String, String>>(
+            onPressed: isLoading ? null : () async {
+              final result = await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      const AddCourseScreen(),
+                  builder: (context) => const AddCourseScreen(),
                 ),
               );
 
-              if (result != null && mounted) {
+              if (result is Map && mounted) {
+                final name = result['name'] ?? result['title'];
+                final code = result['code'];
+
+                if (name == null || code == null) return;
+
                 setState(() {
                   courses.add({
-                    'name': result['name'],
-                    'code': result['code'],
-                    'color': const Color(0xFFE2F3F5),
-                    'icon': Icons.book,
+                    'name': name.toString(),
+                    'code': code.toString(),
                   });
-
                   searchQuery = '';
                 });
+
+                await CourseService.saveCourses(courses);
               }
             },
           ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 450),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              TextFormField(
-                key: ValueKey(courses.length),
-                onChanged: (value) {
-                  setState(() {
-                    searchQuery = value;
-                  });
-                },
-                decoration: const InputDecoration(
-                  hintText: 'Rechercher un cours...',
-                  prefixIcon: Icon(Icons.search),
-                  filled: true,
-                  fillColor: Color(0xFFD9E2F3),
-                  border: InputBorder.none,
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 450),
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: const InputDecoration(
+                        hintText: 'Rechercher un cours...',
+                        prefixIcon: Icon(Icons.search),
+                        filled: true,
+                        fillColor: Color(0xFFD9E2F3),
+                        border: InputBorder.none,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    if (filteredCourses.isEmpty)
+                      const Center(
+                        child: Text('Aucun cours trouvé'),
+                      ),
+
+                    ...filteredCourses.map((course) {
+                      final index = courses.indexOf(course);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 15),
+                        child: Card(
+                          color: colors[index % colors.length],
+                          child: ListTile(
+                            leading: Icon(
+                              index < icons.length
+                                  ? icons[index]
+                                  : Icons.book,
+                            ),
+                            title: Text(course['name']),
+                            subtitle: Text(course['code']),
+                            trailing: const Icon(
+                              Icons.chevron_right,
+                            ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CourseDetailsScreen(
+                                    courseName: course['name'],
+                                    courseCode: course['code'],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
-              ...filteredCourses.map((course) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: Card(
-                    color: course['color'],
-                    child: ListTile(
-                      leading: Icon(course['icon']),
-                      title: Text(course['name']),
-                      subtitle: Text(course['code']),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                CourseDetailsScreen(
-                              courseName: course['name'],
-                              courseCode: course['code'],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 }
