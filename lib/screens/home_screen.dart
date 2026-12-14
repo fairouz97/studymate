@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tasks_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -78,7 +79,16 @@ ElevatedButton(
   selectedItemColor: Colors.blue,
   unselectedItemColor: Colors.blueGrey,
   currentIndex: 0,
-  onTap: (index) {},
+ onTap: (index) {
+  if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const TasksScreen(),
+      ),
+    );
+  }
+},
   items: const [
     BottomNavigationBarItem(
       icon: Icon(Icons.home),
