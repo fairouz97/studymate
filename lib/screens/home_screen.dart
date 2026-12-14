@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'tasks_screen.dart';
 import 'add_task_screen.dart';
 import 'courses_screen.dart';
+import 'calendar_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -31,101 +32,130 @@ class HomeScreen extends StatelessWidget {
               children: [
                 const Text(
                   'Bonjour fairouz! 👋',
-                  style: TextStyle(fontSize: 18),
+                  style: TextStyle(fontSize: 20),
                 ),
                 const SizedBox(height: 15),
-               GestureDetector(
-  onTap: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const CoursesScreen(),
-      ),
-    );
-  },
-  child: Container(
-    padding: const EdgeInsets.all(20),
-    color: const Color(0xFFE2F3F5),
-    child: const Text(
-      "Prochains cours\n2 cours aujourd'hui",
-      style: TextStyle(fontSize: 18),
-    ),
-  ),
-),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  color: const Color(0xFFFAEDF0),
-                  child: const Text(
-                    'Devoirs à faire\n3 tâches en attente',
-                    style: TextStyle(fontSize: 18),
+
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const CoursesScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    color: const Color(0xFFE2F3F5),
+                    child: const Text(
+                      "Prochains cours\n2 cours aujourd'hui",
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
                 ),
+
                 const SizedBox(height: 20),
+
+                GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const TasksScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    color: const Color(0xFFFAEDF0),
+                    child: const Text(
+                      'Devoirs à faire\n3 tâches en attente',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
                 Container(
                   padding: const EdgeInsets.all(20),
-                  color: const Color(0xFFEEEFF6),
+                  color: const Color(0xFFE4E7F5),
                   child: const Text(
                     'Examens à venir\n1 examen ce mois-ci',
                     style: TextStyle(fontSize: 18),
                   ),
                 ),
-              const SizedBox(height: 30),
-ElevatedButton(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: const Color(0xFFE3EBF4),
-    foregroundColor: Colors.blueGrey,
-    padding: const EdgeInsets.all(18),
-    shape: const RoundedRectangleBorder(),
-  ),
-  onPressed: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const AddTaskScreen(),
-    ),
-  );
-},
-  child: const Text('+ Ajouter une tâche'),
-),],
+
+                const SizedBox(height: 30),
+
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFE2F3F5),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const AddTaskScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('+ Ajouter une tâche'),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    bottomNavigationBar: BottomNavigationBar(
-  type: BottomNavigationBarType.fixed,
-  backgroundColor: Colors.white,
-  selectedItemColor: Colors.blue,
-  unselectedItemColor: Colors.blueGrey,
-  currentIndex: 0,
- onTap: (index) {
-  if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const TasksScreen(),
+
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: 0,
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
+        onTap: (index) {
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    const CalendarScreen(),
+              ),
+            );
+          } else if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    const TasksScreen(),
+              ),
+            );
+          }
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Accueil',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_today),
+            label: 'Calendrier',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.checklist),
+            label: 'Tâches',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.show_chart),
+            label: 'Progression',
+          ),
+        ],
       ),
     );
-  }
-},
-  items: const [
-    BottomNavigationBarItem(
-      icon: Icon(Icons.home),
-      label: 'Accueil',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.calendar_today),
-      label: 'Calendrier',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.checklist),
-      label: 'Tâches',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.show_chart),
-      label: 'Progression',
-    ),
-  ],
-),);
   }
 }
