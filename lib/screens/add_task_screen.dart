@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import '../models/task.dart';
+import '../services/task_service.dart';
 class AddTaskScreen extends StatefulWidget {
   const AddTaskScreen({super.key});
 
@@ -161,7 +162,31 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     foregroundColor: Colors.blueGrey,
                     padding: const EdgeInsets.all(18),
                   ),
-                  onPressed: () {},
+                 onPressed: () {
+  if (titleController.text.trim().isEmpty ||
+      selectedDate == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Veuillez remplir les champs obligatoires',
+        ),
+      ),
+    );
+    return;
+  }
+
+  final newTask = Task(
+    title: titleController.text.trim(),
+    date: selectedDate!,
+    course: selectedCourse ?? '',
+    priority: priority,
+    description: descriptionController.text.trim(),
+  );
+
+  TaskService.tasks.add(newTask);
+
+  Navigator.pop(context, true);
+},
                   child: const Text('Enregistrer'),
                 ),
               ],

@@ -30,14 +30,20 @@ final tasks = TaskService.tasks;
         ),
         actions: [
           IconButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AddTaskScreen(),
-      ),
-    );
-  },
+ onPressed: () async {
+  final result = await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const AddTaskScreen(),
+    ),
+  );
+
+  if (result == true && mounted) {
+    setState(() {
+      selectedStatus = 'À faire';
+    });
+  }
+},
   icon: const Icon(Icons.add),
 ),
         ],
