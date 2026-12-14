@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'tasks_screen.dart';
+import 'add_task_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -66,7 +67,14 @@ ElevatedButton(
     padding: const EdgeInsets.all(18),
     shape: const RoundedRectangleBorder(),
   ),
-  onPressed: () {},
+  onPressed: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const AddTaskScreen(),
+    ),
+  );
+},
   child: const Text('+ Ajouter une tâche'),
 ),],
             ),

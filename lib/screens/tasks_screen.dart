@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/task_service.dart';
+import 'add_task_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -29,9 +30,16 @@ final tasks = TaskService.tasks;
         ),
         actions: [
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.add),
-          ),
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddTaskScreen(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.add),
+),
         ],
       ),
       body: Center(
