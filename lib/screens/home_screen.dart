@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'tasks_screen.dart';
 import 'add_task_screen.dart';
+import 'courses_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -33,14 +34,24 @@ class HomeScreen extends StatelessWidget {
                   style: TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 15),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  color: const Color(0xFFE2F3F5),
-                  child: const Text(
-                    "Prochains cours\n2 cours aujourd'hui",
-                    style: TextStyle(fontSize: 18),
-                  ),
-                ),
+               GestureDetector(
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const CoursesScreen(),
+      ),
+    );
+  },
+  child: Container(
+    padding: const EdgeInsets.all(20),
+    color: const Color(0xFFE2F3F5),
+    child: const Text(
+      "Prochains cours\n2 cours aujourd'hui",
+      style: TextStyle(fontSize: 18),
+    ),
+  ),
+),
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(20),
