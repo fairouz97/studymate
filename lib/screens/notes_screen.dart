@@ -16,11 +16,25 @@ class NotesScreen extends StatefulWidget {
 class _NotesScreenState extends State<NotesScreen> {
   final noteController = TextEditingController();
 
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
-    noteController.text =
-        NoteService.getNote(widget.courseName);
+    loadNote();
+  }
+
+  Future<void> loadNote() async {
+    final note = await NoteService.getNote(
+      widget.courseName,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      noteController.text = note;
+      isLoading = false;
+    });
   }
 
   @override
@@ -31,6 +45,12 @@ class _NotesScreenState extends State<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -42,6 +62,7 @@ class _NotesScreenState extends State<NotesScreen> {
           ),
         ),
         const SizedBox(height: 20),
+
         TextField(
           controller: noteController,
           maxLines: 10,
@@ -52,16 +73,20 @@ class _NotesScreenState extends State<NotesScreen> {
             border: InputBorder.none,
           ),
         ),
+
         const SizedBox(height: 20),
+
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFD9E2F3),
           ),
-          onPressed: () {
-            NoteService.saveNote(
+          onPressed: () async {
+            await NoteService.saveNote(
               widget.courseName,
               noteController.text,
             );
+
+            if (!context.mounted) return;
 
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(

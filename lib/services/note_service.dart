@@ -1,11 +1,18 @@
-class NoteService {
-  static final Map<String, String> notes = {};
+import 'package:shared_preferences/shared_preferences.dart';
 
-  static String getNote(String courseName) {
-    return notes[courseName] ?? '';
+class NoteService {
+  static Future<String> getNote(String courseName) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    return prefs.getString('note_$courseName') ?? '';
   }
 
-  static void saveNote(String courseName, String note) {
-    notes[courseName] = note;
+  static Future<void> saveNote(
+    String courseName,
+    String note,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('note_$courseName', note);
   }
 }
