@@ -72,6 +72,31 @@ ElevatedButton(
           ),
         ),
       ),
-    );
+    bottomNavigationBar: BottomNavigationBar(
+  type: BottomNavigationBarType.fixed,
+  backgroundColor: Colors.white,
+  selectedItemColor: Colors.blue,
+  unselectedItemColor: Colors.blueGrey,
+  currentIndex: 0,
+  onTap: (index) {},
+  items: const [
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home),
+      label: 'Accueil',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.calendar_today),
+      label: 'Calendrier',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.checklist),
+      label: 'Tâches',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.show_chart),
+      label: 'Progression',
+    ),
+  ],
+),);
   }
 }
