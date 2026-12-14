@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../services/task_service.dart';
 import 'add_task_screen.dart';
 
@@ -13,12 +12,11 @@ class TasksScreen extends StatefulWidget {
 class _TasksScreenState extends State<TasksScreen> {
   String selectedStatus = 'À faire';
 
-  final tasks = TaskService.tasks;
   @override
   Widget build(BuildContext context) {
-    final filteredTasks = tasks
-        .where((task) => task.status == selectedStatus)
-        .toList();
+    final filteredTasks = TaskService.tasks.where(
+      (task) => task.status == selectedStatus,
+    ).toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -27,14 +25,19 @@ class _TasksScreenState extends State<TasksScreen> {
         centerTitle: true,
         title: const Text(
           'Mes tâches',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.add),
             onPressed: () async {
               final result = await Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AddTaskScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const AddTaskScreen(),
+                ),
               );
 
               if (result == true && mounted) {
@@ -43,22 +46,30 @@ class _TasksScreenState extends State<TasksScreen> {
                 });
               }
             },
-            icon: const Icon(Icons.add),
           ),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
+          constraints: const BoxConstraints(maxWidth: 450),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
                 SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(value: 'À faire', label: Text('À faire')),
-                    ButtonSegment(value: 'En cours', label: Text('En cours')),
-                    ButtonSegment(value: 'Terminé', label: Text('Terminé')),
+                    ButtonSegment(
+                      value: 'À faire',
+                      label: Text('À faire'),
+                    ),
+                    ButtonSegment(
+                      value: 'En cours',
+                      label: Text('En cours'),
+                    ),
+                    ButtonSegment(
+                      value: 'Terminé',
+                      label: Text('Terminé'),
+                    ),
                   ],
                   selected: {selectedStatus},
                   onSelectionChanged: (selection) {
@@ -70,20 +81,47 @@ class _TasksScreenState extends State<TasksScreen> {
                 const SizedBox(height: 20),
                 Expanded(
                   child: filteredTasks.isEmpty
-                      ? const Center(child: Text('Aucune tâche'))
+                      ? const Center(
+                          child: Text('Aucune tâche'),
+                        )
                       : ListView.builder(
                           itemCount: filteredTasks.length,
                           itemBuilder: (context, index) {
                             final task = filteredTasks[index];
 
                             return CheckboxListTile(
+                              title: Text(
+                                task.title,
+                                style: TextStyle(
+                                  decoration:
+                                      task.status == 'Terminé'
+                                          ? TextDecoration.lineThrough
+                                          : TextDecoration.none,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${task.date.day}/${task.date.month}/${task.date.year}',
+                              ),
+                              value: task.status == 'Terminé',
+                              controlAffinity:
+                                  ListTileControlAffinity.leading,
+                              onChanged: (value) async {
+                                setState(() {
+                                  task.status = value == true
+                                      ? 'Terminé'
+                                      : 'À faire';
+                                });
+
+                                await TaskService.saveTasks();
+                              },
                               secondary: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
                                     icon: const Icon(Icons.edit),
                                     onPressed: () async {
-                                      final result = await Navigator.push(
+                                      final result =
+                                          await Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
@@ -99,12 +137,16 @@ class _TasksScreenState extends State<TasksScreen> {
                                     },
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                    ),
                                     color: Colors.red,
                                     onPressed: () async {
-                                      final confirm = await showDialog<bool>(
+                                      final confirm =
+                                          await showDialog<bool>(
                                         context: context,
-                                        builder: (context) => AlertDialog(
+                                        builder: (context) =>
+                                            AlertDialog(
                                           title: const Text(
                                             'Supprimer la tâche',
                                           ),
@@ -114,12 +156,20 @@ class _TasksScreenState extends State<TasksScreen> {
                                           actions: [
                                             TextButton(
                                               onPressed: () =>
-                                                  Navigator.pop(context, false),
-                                              child: const Text('Annuler'),
+                                                  Navigator.pop(
+                                                context,
+                                                false,
+                                              ),
+                                              child: const Text(
+                                                'Annuler',
+                                              ),
                                             ),
                                             TextButton(
                                               onPressed: () =>
-                                                  Navigator.pop(context, true),
+                                                  Navigator.pop(
+                                                context,
+                                                true,
+                                              ),
                                               child: const Text(
                                                 'Supprimer',
                                                 style: TextStyle(
@@ -135,31 +185,13 @@ class _TasksScreenState extends State<TasksScreen> {
                                         setState(() {
                                           TaskService.tasks.remove(task);
                                         });
+
+                                        await TaskService.saveTasks();
                                       }
                                     },
                                   ),
                                 ],
                               ),
-                              title: Text(
-                                task.title,
-                                style: TextStyle(
-                                  decoration: task.status == 'Terminé'
-                                      ? TextDecoration.lineThrough
-                                      : TextDecoration.none,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${task.date.day}/${task.date.month}/${task.date.year}',
-                              ),
-                              value: task.status == 'Terminé',
-                              onChanged: (value) {
-                                setState(() {
-                                  task.status = value == true
-                                      ? 'Terminé'
-                                      : 'À faire';
-                                });
-                              },
-                              controlAffinity: ListTileControlAffinity.leading,
                             );
                           },
                         ),
