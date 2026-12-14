@@ -4,12 +4,34 @@ import 'add_task_screen.dart';
 import 'courses_screen.dart';
 import 'calendar_screen.dart';
 import 'progress_screen.dart';
+import '../services/task_service.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+
+  Future<void> openPage(Widget page) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+    );
+
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final pendingTasks = TaskService.tasks.where(
+      (task) => task.status != 'Terminé',
+    ).length;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -39,13 +61,7 @@ class HomeScreen extends StatelessWidget {
 
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const CoursesScreen(),
-                      ),
-                    );
+                    openPage(const CoursesScreen());
                   },
                   child: Container(
                     padding: const EdgeInsets.all(20),
@@ -61,32 +77,31 @@ class HomeScreen extends StatelessWidget {
 
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const TasksScreen(),
-                      ),
-                    );
+                    openPage(const TasksScreen());
                   },
                   child: Container(
                     padding: const EdgeInsets.all(20),
                     color: const Color(0xFFFAEDF0),
-                    child: const Text(
-                      'Devoirs à faire\n3 tâches en attente',
-                      style: TextStyle(fontSize: 18),
+                    child: Text(
+                      'Devoirs à faire\n$pendingTasks tâches en attente',
+                      style: const TextStyle(fontSize: 18),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 20),
 
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  color: const Color(0xFFE4E7F5),
-                  child: const Text(
-                    'Examens à venir\n1 examen ce mois-ci',
-                    style: TextStyle(fontSize: 18),
+                GestureDetector(
+                  onTap: () {
+                    openPage(const CalendarScreen());
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    color: const Color(0xFFE4E7F5),
+                    child: const Text(
+                      'Examens à venir\n1 examen ce mois-ci',
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
                 ),
 
@@ -97,13 +112,7 @@ class HomeScreen extends StatelessWidget {
                     backgroundColor: const Color(0xFFE2F3F5),
                   ),
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const AddTaskScreen(),
-                      ),
-                    );
+                    openPage(const AddTaskScreen());
                   },
                   child: const Text('+ Ajouter une tâche'),
                 ),
@@ -121,29 +130,11 @@ class HomeScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         onTap: (index) {
           if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const CalendarScreen(),
-              ),
-            );
+            openPage(const CalendarScreen());
           } else if (index == 2) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const TasksScreen(),
-              ),
-            );
+            openPage(const TasksScreen());
           } else if (index == 3) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    const ProgressScreen(),
-              ),
-            );
+            openPage(const ProgressScreen());
           }
         },
         items: const [
