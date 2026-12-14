@@ -89,6 +89,23 @@ final tasks = TaskService.tasks;
                             final task = filteredTasks[index];
 
                             return CheckboxListTile(
+                              secondary: IconButton(
+  icon: const Icon(Icons.edit),
+  onPressed: () async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddTaskScreen(task: task),
+      ),
+    );
+
+    if (result == true && mounted) {
+      setState(() {
+        selectedStatus = task.status;
+      });
+    }
+  },
+),
                               title: Text(
                                 task.title,
                                 style: TextStyle(

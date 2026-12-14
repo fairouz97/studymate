@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../services/task_service.dart';
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key});
+  final Task? task;
+
+  const AddTaskScreen({super.key, this.task});
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
@@ -15,6 +17,22 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   String? selectedCourse;
   DateTime? selectedDate;
   String priority = 'Moyenne';
+String status = 'À faire';
+@override
+void initState() {
+  super.initState();
+
+  if (widget.task != null) {
+    final task = widget.task!;
+
+    titleController.text = task.title;
+    descriptionController.text = task.description;
+    selectedCourse = task.course.isEmpty ? null : task.course;
+    selectedDate = task.date;
+    priority = task.priority;
+    status = task.status;
+  }
+}
 
   @override
   void dispose() {
@@ -30,10 +48,14 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         centerTitle: true,
-        title: const Text(
-          'Nouvelle tâche',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: Text(
+  widget.task == null
+      ? 'Nouvelle tâche'
+      : 'Modifier la tâche',
+  style: const TextStyle(
+    fontWeight: FontWeight.bold,
+  ),
+),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -58,6 +80,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 const Text('Cours'),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
+                 initialValue: selectedCourse,
                   decoration: const InputDecoration(
                     filled: true,
                     fillColor: Color(0xFFD9E2EE),
@@ -143,6 +166,38 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
+                if (widget.task != null) ...[
+  const Text('Statut'),
+  const SizedBox(height: 10),
+  DropdownButtonFormField<String>(
+    initialValue: status,
+    decoration: const InputDecoration(
+      filled: true,
+      fillColor: Color(0xFFD9E2EE),
+      border: InputBorder.none,
+    ),
+    items: const [
+      DropdownMenuItem(
+        value: 'À faire',
+        child: Text('À faire'),
+      ),
+      DropdownMenuItem(
+        value: 'En cours',
+        child: Text('En cours'),
+      ),
+      DropdownMenuItem(
+        value: 'Terminé',
+        child: Text('Terminé'),
+      ),
+    ],
+    onChanged: (value) {
+      setState(() {
+        status = value!;
+      });
+    },
+  ),
+  const SizedBox(height: 20),
+],
                 const Text('Description (optionnel)'),
                 const SizedBox(height: 10),
                 TextField(
@@ -175,15 +230,29 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     return;
   }
 
+  if (widget.task == null) {
   final newTask = Task(
     title: titleController.text.trim(),
     date: selectedDate!,
     course: selectedCourse ?? '',
     priority: priority,
     description: descriptionController.text.trim(),
+    status: status,
   );
 
   TaskService.tasks.add(newTask);
+} else {
+  final task = widget.task!;
+
+  task.title = titleController.text.trim();
+  task.date = selectedDate!;
+  task.course = selectedCourse ?? '';
+  task.priority = priority;
+  task.description = descriptionController.text.trim();
+  task.status = status;
+}
+
+  
 
   Navigator.pop(context, true);
 },
